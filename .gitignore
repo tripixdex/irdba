@@ -1,0 +1,27 @@
+# Ignore Python compiled files
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environments
+venv/
+.env
+
+# macOS system files
+.DS_Store
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Build artifacts
+build/
+dist/
+
+# IDE configs
+.vscode/
+.idea/
+
+# Logs
+*.log
