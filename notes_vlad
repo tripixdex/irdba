@@ -1,0 +1,63 @@
+Каждый раз, когда «всё сломалось»:
+
+cd irdba
+source venv/bin/activate
+which python
+pytest -v
+
+
+Если это работает — код точно рабочий.
+
+
+Целевой UX (как преподаватель будет тестировать)
+Сценарий демонстрации (запомни — это золото)
+
+Запуск:
+
+python -m ui.app
+
+
+Видит:
+
+Intelligent Relational Database Builder
+Status: Ready
+
+
+Нажимает Analyze
+
+статус: CSV analyzed
+
+список таблиц появляется слева
+
+Нажимает Create Database
+
+статус: Database created: database.db
+
+Кликает customer
+
+справа таблица с данными
+
+Кликает orders
+
+данные обновляются
+
+Нажимает Demo Query
+
+справа результат JOIN-запроса
+
+“total_amount per customer”
+
+👉 Ни одного терминала
+👉 Ни одного SQL
+👉 Полная магия “под капотом”
+
+Архитектура UI (фиксируем)
+Layout (Textual)
+Header
+────────────────────────
+Buttons: Analyze | Create | Demo
+────────────────────────
+| Tables |   Main View  |
+|        |              |
+────────────────────────
+Status Bar
