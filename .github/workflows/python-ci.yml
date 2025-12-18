@@ -27,3 +27,9 @@ jobs:
           PYTHONPATH: .:./src
         run: |
           pytest --maxfail=1 --disable-warnings
+
+      - name: Run demo script
+        env:
+          PYTHONPATH: .:./src
+        run: |
+          bash scripts/demo.sh

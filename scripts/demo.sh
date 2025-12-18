@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="${ROOT_DIR}:${ROOT_DIR}/src"
+
+echo "IRDBA demo runner"
+echo "Working directory: ${ROOT_DIR}"
+
+python - <<'PY'
+from src.runtime.demo_runner import run_demo
+
+run_demo()
+PY
+
+echo
+echo "Demo completed successfully."
