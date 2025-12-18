@@ -14,11 +14,11 @@ DATA_DIR = Path("data/raw")
 DB_PATH = Path("database.db")
 
 
-def analyze():
+def analyze(data_dir: Path = DATA_DIR):
     profiles = {}
     schemas = {}
 
-    for csv in DATA_DIR.glob("*.csv"):
+    for csv in sorted(data_dir.glob("*.csv")):
         profile = profile_csv(csv)
         table = csv.stem
 
@@ -37,17 +37,17 @@ def analyze():
     return schemas, fks
 
 
-def create_database(schemas, fks):
-    if DB_PATH.exists():
-        DB_PATH.unlink()
+def create_database(schemas, fks, data_dir: Path = DATA_DIR, db_path: Path = DB_PATH):
+    if db_path.exists():
+        db_path.unlink()
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(db_path)
 
     ddl = generate_schema_ddl(schemas, fks)
     execute_ddl(conn, ddl)
 
     for table in schemas:
-        load_csv_into_table(conn, table, DATA_DIR / f"{table}.csv")
+        load_csv_into_table(conn, table, data_dir / f"{table}.csv")
 
     conn.close()
 
