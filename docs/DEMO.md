@@ -14,8 +14,8 @@ Use this script to showcase the end-to-end flow: build a SQLite database from CS
    ```
 2. Point out what happens:
    - CSVs in `data/raw` are profiled and converted into a fresh SQLite DB at `database/demo.sqlite`.
-   - The generated DDL is saved to `database/schema.sql`.
-   - A schema overview prints tables, columns, PKs, FKs, and row counts.
+   - The generated DDL is saved to `database/demo_schema.sql` (tracked `database/schema.sql` stays untouched).
+   - A schema overview prints tables, columns, PK markers, inferred relationships (not enforced), and row counts.
    - Three curated SQL queries run and display formatted results.
 
 If any step fails, the script exits with a non-zero status so you immediately know something went wrong.
@@ -26,7 +26,8 @@ If any step fails, the script exits with a non-zero status so you immediately kn
    - Top customers by revenue (join of `customer` + `orders`).
    - Delivery status distribution (`deliveries` aggregate).
    - Recent daily revenue with delivery counts (join `orders` + `deliveries`).
-3. (Optional) Open the DB in a local SQLite client or run an ad-hoc query using `python -m src.cli.sql_runner` style tools if you want to improvise.
+3. Call out that foreign key constraints are not enforced yet; the demo prints inferred relationship hints only.
+4. (Optional) Open the DB in a local SQLite client or run an ad-hoc query using `python -m src.cli.sql_runner` style tools if you want to improvise.
 
 ## Reset and rerun (≤30s)
 The script recreates the DB each time, so simply re-run `bash scripts/demo.sh` for a fresh start.

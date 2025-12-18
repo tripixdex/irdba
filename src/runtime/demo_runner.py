@@ -13,7 +13,7 @@ from src.schema.ddl_generator import generate_schema_ddl
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = ROOT_DIR / "data" / "raw"
 DEFAULT_DB_PATH = ROOT_DIR / "database" / "demo.sqlite"
-DEFAULT_SCHEMA_PATH = ROOT_DIR / "database" / "schema.sql"
+DEFAULT_SCHEMA_PATH = ROOT_DIR / "database" / "demo_schema.sql"
 
 
 @dataclass(frozen=True)
@@ -152,7 +152,7 @@ def _format_table_overview(table: TableOverview) -> str:
                 f"    • {fk.from_column} → {fk.to_table}.{fk.to_column}"
             )
     else:
-        lines.append("  Foreign keys: none")
+        lines.append("  Foreign keys: not enforced (inference pending)")
 
     return "\n".join(lines)
 
@@ -246,6 +246,7 @@ def run_demo(
     print("[1/3] Building SQLite database from CSVs...")
     build_database(data_dir=data_dir, db_path=db_path, schema_path=schema_path)
     print(f"       ✓ Database ready at {db_path}")
+    print(f"       ✓ Demo schema written to {schema_path}")
 
     print("\n[2/3] Schema overview")
     overview = collect_schema_overview(db_path)

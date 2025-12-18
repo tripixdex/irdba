@@ -58,4 +58,4 @@ def test_collect_schema_overview_reports_fk(tmp_path: Path):
     child_block = next(
         block for block in rendered.split("\n\n") if block.startswith("Table: child")
     )
-    assert "Foreign keys: none" not in child_block
+    assert "Foreign keys: not enforced" not in child_block

@@ -10,8 +10,9 @@ from src.schema.ddl_generator import generate_schema_ddl
 from src.runtime.sqlite_runner import execute_ddl, load_csv_into_table
 
 
-DATA_DIR = Path("data/raw")
-DB_PATH = Path("database.db")
+ROOT_DIR = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT_DIR / "data" / "raw"
+DB_PATH = ROOT_DIR / "database.db"
 
 
 def analyze(data_dir: Path = DATA_DIR):
