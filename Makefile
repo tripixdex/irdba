@@ -7,3 +7,6 @@ test:
 
 run:
 	PYTHONPATH="$(PYTHONPATH)" python -m src.cli.menu
+
+web:
+	PYTHONPATH="$(PYTHONPATH)" streamlit run webui/app.py

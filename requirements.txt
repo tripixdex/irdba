@@ -2,4 +2,6 @@ click>=8.1.8
 pytest>=8.3.4
 sqlalchemy>=2.0.39
 pandas>=2.2.3
-rich>=13.9.4pytest-cov>=7.0.0
+rich>=13.9.4
+pytest-cov>=7.0.0
+streamlit>=1.41.1
