@@ -1,8 +1,8 @@
 from pathlib import Path
 from typing import List
 
+from src.utils.paths import ROOT_DIR
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
 RAW_DATA_DIR = ROOT_DIR / "data" / "raw"
 
 

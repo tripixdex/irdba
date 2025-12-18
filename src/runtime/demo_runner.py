@@ -8,9 +8,9 @@ from typing import Iterable, List, Sequence
 from src.runtime import app_service
 from src.runtime.sqlite_runner import create_database, execute_ddl, load_csv_into_table
 from src.schema.ddl_generator import generate_schema_ddl
+from src.utils.paths import ROOT_DIR
 
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_DIR = ROOT_DIR / "data" / "raw"
 DEFAULT_DB_PATH = ROOT_DIR / "database" / "demo.sqlite"
 DEFAULT_SCHEMA_PATH = ROOT_DIR / "database" / "demo_schema.sql"
