@@ -8,9 +8,9 @@ from src.schema.matcher import detect_foreign_keys
 from src.schema.fk_calibration import calibrate_foreign_keys
 from src.schema.ddl_generator import generate_schema_ddl
 from src.runtime.sqlite_runner import execute_ddl, load_csv_into_table
+from src.utils.paths import ROOT_DIR
 
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data" / "raw"
 DB_PATH = ROOT_DIR / "database.db"
 

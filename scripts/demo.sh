@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(python - <<'PY'
+from src.utils.paths import ROOT_DIR
+print(ROOT_DIR)
+PY
+)"
 export PYTHONPATH="${ROOT_DIR}:${ROOT_DIR}/src"
 
 echo "IRDBA demo runner"
