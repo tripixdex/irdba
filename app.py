@@ -20,7 +20,7 @@ st.caption("Intelligent Reconstruction of Database Architecture")
 
 st.markdown(
     """
-    Загрузите CSV-файлы без схемы —  
+    Загрузите CSV-файлы без схемы —
     система автоматически восстановит структуру базы данных.
     """
 )
@@ -44,10 +44,23 @@ if uploaded_files:
         profiles = {}
         schemas = {}
 
+        errors = []
+
         with st.spinner("Профилирование данных..."):
             for csv_file in tmpdir.glob("*.csv"):
-                profile = profile_csv(csv_file)
-                profiles[csv_file.stem] = profile
+                try:
+                    profile = profile_csv(csv_file)
+                    profiles[csv_file.stem] = profile
+                except Exception as e:
+                    errors.append((csv_file.name, str(e)))
+
+        if errors:
+            st.error("Некоторые файлы не удалось обработать:")
+            for fname, msg in errors:
+                st.write(f"- {fname}: {msg}")
+
+        if not profiles:
+            st.stop()
 
         with st.spinner("Проектирование схемы..."):
             for name, profile in profiles.items():
