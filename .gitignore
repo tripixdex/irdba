@@ -26,3 +26,8 @@ dist/
 
 # Logs
 *.log
+
+# test artifacts
+.coverage
+htmlcov/
+.pytest_cache/
