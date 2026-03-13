@@ -1,4 +1,6 @@
 from __future__ import annotations
+from src.schema.fk_calibration import calibrate_foreign_keys
+from src.schema.fk_graph import topological_sort_tables
 
 import sqlite3
 from dataclasses import dataclass
@@ -64,10 +66,9 @@ def build_database(
     try:
         execute_ddl(conn, ddl)
 
-        for table in sorted(schemas):
+        load_order = topological_sort_tables(list(schemas.keys()), fks)
+        for table in load_order:
             csv_path = data_dir / f"{table}.csv"
-            if not csv_path.exists():
-                raise FileNotFoundError(f"CSV file missing for table '{table}': {csv_path}")
             load_csv_into_table(conn, table, csv_path)
     finally:
         conn.close()

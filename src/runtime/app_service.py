@@ -8,11 +8,11 @@ from src.schema.matcher import detect_foreign_keys
 from src.schema.fk_calibration import calibrate_foreign_keys
 from src.schema.ddl_generator import generate_schema_ddl
 from src.runtime.sqlite_runner import execute_ddl, load_csv_into_table
-from src.utils.paths import ROOT_DIR
+from src.utils.paths import DEFAULT_DB_PATH, RAW_DATA_DIR
 
 
-DATA_DIR = ROOT_DIR / "data" / "raw"
-DB_PATH = ROOT_DIR / "database.db"
+DATA_DIR = RAW_DATA_DIR
+DB_PATH = DEFAULT_DB_PATH
 
 
 def analyze(data_dir: Path = DATA_DIR):
@@ -43,6 +43,7 @@ def create_database(schemas, fks, data_dir: Path = DATA_DIR, db_path: Path = DB_
         db_path.unlink()
 
     conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON;")
 
     ddl = generate_schema_ddl(schemas, fks)
     execute_ddl(conn, ddl)
@@ -56,7 +57,7 @@ def create_database(schemas, fks, data_dir: Path = DATA_DIR, db_path: Path = DB_
 def demo_query():
     conn = sqlite3.connect(DB_PATH)
     cur = conn.execute("""
-        SELECT c.имя, SUM(o.amount)
+        SELECT c.имя, SUM(o.total_price)
         FROM customer c
         JOIN orders o ON c.customer_id = o.customer_id
         GROUP BY c.customer_id

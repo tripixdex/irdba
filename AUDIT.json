@@ -1,0 +1,31 @@
+{
+  "verification_level": "STATIC_ONLY",
+  "env_blockers": [
+    {
+      "item": "CoreSimulatorService unavailable for simctl device listing",
+      "evidence": "xcrun simctl list devices available -> CoreSimulatorService connection invalid / connection refused",
+      "ladder_levels": [
+        "Level 0: Collected simctl error output in STATIC_ONLY mode.",
+        "Level 1: Restart Simulator.app or reboot macOS (non-destructive, requires confirmation if run).",
+        "Level 2: Restart CoreSimulatorService (e.g., killall) (requires confirmation).",
+        "Level 3: Erase/delete simulators (e.g., xcrun simctl erase all) wipes simulator content/settings (requires confirmation)."
+      ]
+    }
+  ],
+  "dependencies": {
+    "toolchain": [
+      "Python stdlib (csv, sqlite3, pathlib)"
+    ],
+    "third_party": [
+      "click",
+      "pytest",
+      "sqlalchemy",
+      "pandas",
+      "rich",
+      "pytest-cov",
+      "streamlit",
+      "textual"
+    ],
+    "gaps": []
+  }
+}

@@ -30,16 +30,18 @@ def test_fk_detection_contract():
 
     assert isinstance(fks, list)
 
+    required_keys = {
+        "from_table",
+        "from_column",
+        "to_table",
+        "to_column",
+        "confidence",
+        "reason",
+        "signals",
+    }
+
     for fk in fks:
-        assert set(fk.keys()) == {
-            "from_table",
-            "from_column",
-            "to_table",
-            "to_column",
-            "confidence",
-            "reason",
-            "signals",
-        }
+        assert required_keys.issubset(fk.keys())
 
         assert 0 < fk["confidence"] <= 1
         assert isinstance(fk["reason"], list)

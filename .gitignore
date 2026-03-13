@@ -15,6 +15,10 @@ venv/
 *.sqlite
 *.sqlite3
 database/demo_schema.sql
+database/schema.sql
+
+# C runtime output
+c_runtime/irdba_c
 
 # Build artifacts
 build/

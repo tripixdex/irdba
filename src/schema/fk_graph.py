@@ -1,47 +1,60 @@
-from typing import List, Dict, Any
-from collections import defaultdict, deque
+from __future__ import annotations
+
+from typing import Any, Dict, Iterable, List, Set
 
 
-def build_fk_graph(fks: List[Dict[str, Any]]) -> Dict[str, List[str]]:
+def build_fk_graph(fks: List[Dict[str, Any]]) -> Dict[str, Set[str]]:
     """
-    Graph direction:
-    referenced table (PK) -> dependent table (FK)
+    Graph in "depends-on" form:
+      graph[A] contains B if table A has FK referencing table B (A depends on B).
     """
-    graph = defaultdict(list)
+    graph: Dict[str, Set[str]] = {}
 
-    for fk in fks:
-        parent = fk["to_table"]     # PK table
-        child = fk["from_table"]    # FK table
+    for fk in (fks or []):
+        src = fk.get("from_table") or fk.get("src_table")
+        dst = fk.get("to_table") or fk.get("ref_table")
+        if not src or not dst or src == dst:
+            continue
 
-        if child not in graph[parent]:
-            graph[parent].append(child)
-
-        graph.setdefault(child, [])
+        graph.setdefault(src, set()).add(dst)
+        graph.setdefault(dst, set())
 
     return graph
 
 
-def topological_sort(graph: Dict[str, List[str]]) -> List[str]:
-    indegree = defaultdict(int)
+def topological_sort(graph: Dict[str, Set[str]]) -> List[str]:
+    """
+    Kahn's algorithm. Input: node -> set(dependencies).
+    Output: dependencies first. Cycles are appended deterministically at the end.
+    """
+    deps: Dict[str, Set[str]] = {n: set(ds) for n, ds in (graph or {}).items()}
 
-    for src, targets in graph.items():
-        indegree.setdefault(src, 0)
-        for t in targets:
-            indegree[t] += 1
+    # Ensure nodes appearing only as deps are present
+    for ds in list(deps.values()):
+        for d in ds:
+            deps.setdefault(d, set())
 
-    queue = deque([n for n, d in indegree.items() if d == 0])
-    result = []
+    order: List[str] = []
+    ready: List[str] = sorted([n for n, ds in deps.items() if not ds])
 
-    while queue:
-        node = queue.popleft()
-        result.append(node)
+    while ready:
+        n = ready.pop(0)
+        order.append(n)
 
-        for neigh in graph.get(node, []):
-            indegree[neigh] -= 1
-            if indegree[neigh] == 0:
-                queue.append(neigh)
+        for m in list(deps.keys()):
+            if n in deps[m]:
+                deps[m].remove(n)
+                if not deps[m] and m not in order and m not in ready:
+                    ready.append(m)
+                    ready.sort()
 
-    if len(result) != len(indegree):
-        raise ValueError("Cycle detected in FK graph")
+    remaining = sorted([n for n in deps.keys() if n not in order])
+    order.extend(remaining)
+    return order
 
-    return result
+
+def topological_sort_tables(tables: Iterable[str], fks: List[Dict[str, Any]]) -> List[str]:
+    graph = build_fk_graph(fks or [])
+    for t in tables:
+        graph.setdefault(t, set())
+    return topological_sort(graph)

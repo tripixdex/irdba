@@ -5,3 +5,4 @@ pandas>=2.2.3
 rich>=13.9.4
 pytest-cov>=7.0.0
 streamlit>=1.41.1
+textual>=0.79.1

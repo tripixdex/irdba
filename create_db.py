@@ -11,15 +11,16 @@ from src.schema.fk_calibration import calibrate_foreign_keys
 from src.runtime.sqlite_runner import execute_ddl, load_csv_into_table
 
 DATA_DIR = Path("tests/fixtures")
-DB_PATH = Path("database.db")
+DB_PATH = Path("database/irdba.sqlite")
 
 
 def main():
     if DB_PATH.exists():
-        print("[INFO] Removing existing database.db")
+        print("[INFO] Removing existing database/irdba.sqlite")
         DB_PATH.unlink()
 
     conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA foreign_keys = ON;")
 
     # --- EXPLICIT DATASET DEFINITION ---
     datasets = {

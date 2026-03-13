@@ -12,15 +12,12 @@ import streamlit as st
 from src.profiling.csv_profiler import profile_csv
 from src.runtime import app_service
 from src.runtime.demo_runner import (
-    DEFAULT_DATA_DIR,
-    DEFAULT_DB_PATH,
-    DEFAULT_SCHEMA_PATH,
     build_database,
     collect_schema_overview,
     render_schema_overview,
     run_sample_queries,
 )
-from src.utils.paths import ROOT_DIR
+from src.utils.paths import DEFAULT_DB_PATH, DEFAULT_SCHEMA_PATH, RAW_DATA_DIR, ROOT_DIR
 
 st.set_page_config(page_title="IRDBA Web UI", layout="wide")
 
@@ -58,7 +55,7 @@ def render_profiles(profiles: Dict[str, dict]):
         st.subheader(f"{table}")
         df_preview = preview_csv(Path(profile["file_path"]))
         st.caption(f"Preview ({len(df_preview)} rows shown)")
-        st.dataframe(df_preview, use_container_width=True)
+        st.dataframe(df_preview.reset_index(drop=True), use_container_width=True)
 
         cols = profile["columns"]
         details = pd.DataFrame(
@@ -73,7 +70,7 @@ def render_profiles(profiles: Dict[str, dict]):
             ]
         )
         st.caption("Detected columns")
-        st.dataframe(details, use_container_width=True)
+        st.dataframe(details.reset_index(drop=True), use_container_width=True)
 
 
 def profile_uploads(upload_dir: Path) -> Dict[str, dict]:
@@ -88,7 +85,7 @@ def profile_uploads(upload_dir: Path) -> Dict[str, dict]:
 def run_build(upload_dir: Path):
     st.session_state["log"] = []
     log("Starting build pipeline...")
-    data_dir = upload_dir if any(upload_dir.glob("*.csv")) else DEFAULT_DATA_DIR
+    data_dir = upload_dir if any(upload_dir.glob("*.csv")) else RAW_DATA_DIR
     log(f"Using data directory: {data_dir}")
     log("Analyzing CSV files...")
     schemas, fks = app_service.analyze(data_dir=data_dir)
@@ -120,7 +117,7 @@ def schema_explorer():
                     for col in table.columns
                 ]
             )
-            st.dataframe(col_df, use_container_width=True)
+            st.dataframe(col_df.reset_index(drop=True), use_container_width=True)
 
             fk_df = pd.DataFrame(
                 [
@@ -136,7 +133,7 @@ def schema_explorer():
                 st.caption("Foreign keys: not enforced (inference pending)")
             else:
                 st.caption("Foreign keys")
-                st.dataframe(fk_df, use_container_width=True)
+                st.dataframe(fk_df.reset_index(drop=True), use_container_width=True)
 
 
 def sql_console():
@@ -152,7 +149,7 @@ def sql_console():
                 cur = conn.execute(query)
                 if cur.description:
                     df = pd.DataFrame(cur.fetchall(), columns=[c[0] for c in cur.description])
-                    st.dataframe(df, use_container_width=True)
+                    st.dataframe(df.reset_index(drop=True), use_container_width=True)
                 else:
                     st.success(f"Query executed. Rows affected: {cur.rowcount}")
         except Exception as exc:  # noqa: BLE001
@@ -164,17 +161,17 @@ def download_buttons():
     if DEMO_DB_PATH.exists():
         with cols[0]:
             st.download_button(
-                "Download demo.sqlite",
+                "Download irdba.sqlite",
                 data=DEMO_DB_PATH.read_bytes(),
-                file_name="demo.sqlite",
+                file_name="irdba.sqlite",
                 mime="application/octet-stream",
             )
     if DEMO_SCHEMA_PATH.exists():
         with cols[1]:
             st.download_button(
-                "Download demo_schema.sql",
+                "Download schema.sql",
                 data=DEMO_SCHEMA_PATH.read_bytes(),
-                file_name="demo_schema.sql",
+                file_name="schema.sql",
                 mime="text/sql",
             )
 
@@ -200,7 +197,7 @@ def main():
             st.info("Using previously uploaded files.")
             render_profiles(st.session_state["profiles"])
         else:
-            st.info(f"No uploads yet. Using sample data in {DEFAULT_DATA_DIR}")
+            st.info(f"No uploads yet. Using sample data in {RAW_DATA_DIR}")
 
     with tabs[1]:
         st.header("Build SQLite DB")

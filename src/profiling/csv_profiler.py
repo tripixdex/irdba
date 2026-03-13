@@ -2,8 +2,7 @@ import csv
 from pathlib import Path
 from typing import Dict, Any, List
 
-
-_ALLOWED_DELIMITERS = ";,\t"
+from src.utils.csv_utils import detect_delimiter
 
 
 def infer_logical_type(values: List[str]) -> str:
@@ -26,33 +25,13 @@ def logical_to_sql_type(logical_type: str) -> str:
     }.get(logical_type, "TEXT")
 
 
-def _detect_delimiter(sample_text: str) -> str:
-    sample_text = sample_text or ""
-    try:
-        dialect = csv.Sniffer().sniff(sample_text, delimiters=_ALLOWED_DELIMITERS)
-        if dialect.delimiter in _ALLOWED_DELIMITERS:
-            return dialect.delimiter
-    except Exception:
-        pass
-
-    # fallback: cheap heuristics
-    if ";" in sample_text:
-        return ";"
-    if "," in sample_text:
-        return ","
-    if "\t" in sample_text:
-        return "\t"
-
-    raise ValueError("Cannot detect CSV delimiter. Expected one of: ';' ',' or TAB.")
-
-
 def profile_csv(csv_path: Path) -> Dict[str, Any]:
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         sample_text = f.read(8192)
         if not sample_text.strip():
             raise ValueError(f"{csv_path.name}: empty CSV file")
 
-        delimiter = _detect_delimiter(sample_text)
+        delimiter = detect_delimiter(sample_text)
         f.seek(0)
 
         reader = csv.DictReader(f, delimiter=delimiter)

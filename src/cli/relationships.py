@@ -2,9 +2,9 @@ import re
 from pathlib import Path
 from rich.console import Console
 
-console = Console()
+from src.utils.paths import DEFAULT_SCHEMA_PATH
 
-SCHEMA_PATH = Path("database/schema.sql")
+console = Console()
 
 FK_PATTERN = re.compile(
     r'FOREIGN KEY\("(?P<from_col>[^"]+)"\)\s+REFERENCES\s+"(?P<to_table>[^"]+)"\("(?P<to_col>[^"]+)"\)',
@@ -12,12 +12,12 @@ FK_PATTERN = re.compile(
 )
 
 
-def show_relationships():
-    if not SCHEMA_PATH.exists():
+def show_relationships(schema_path: Path = DEFAULT_SCHEMA_PATH):
+    if not schema_path.exists():
         console.print("[red]Schema file not found.[/red]")
         return
 
-    sql = SCHEMA_PATH.read_text(encoding="utf-8")
+    sql = schema_path.read_text(encoding="utf-8")
     lines = sql.splitlines()
 
     current_table = None

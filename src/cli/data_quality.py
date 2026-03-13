@@ -2,10 +2,10 @@ import sqlite3
 from pathlib import Path
 from rich.console import Console
 from rich.table import Table
-from statistics import median
+
+from src.utils.paths import DEFAULT_DB_PATH
 
 console = Console()
-DB_PATH = Path("database/irdba.sqlite")
 
 
 def _get_tables(conn):
@@ -57,12 +57,12 @@ def _numeric_outliers(conn, table, column):
     return sum(1 for v in values if v < low or v > high)
 
 
-def show_data_quality():
-    if not DB_PATH.exists():
+def show_data_quality(db_path: Path = DEFAULT_DB_PATH):
+    if not db_path.exists():
         console.print("[red]Database not found.[/red]")
         return
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with sqlite3.connect(db_path) as conn:
         tables = _get_tables(conn)
 
         console.rule("[bold cyan]Data Quality Report[/bold cyan]")

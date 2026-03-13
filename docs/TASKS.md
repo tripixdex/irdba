@@ -7,7 +7,7 @@
    - runs 3 sample SQL queries
    - exits with non-zero on failure
 2. Ensure CLI has deterministic output (stable ordering of tables/columns).
-3. Add `docs/DEMO.md` with exact steps for a 3–5 minute live demo.
+3. Add `docs/WEB_DEMO.md` with exact steps for a 3–5 minute live demo.
 
 ## P1 — Better UX and introspection
 4. Add command: `schema` to print tables, columns, PK, FK, row counts.
